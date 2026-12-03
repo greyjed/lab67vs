@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Структура витрат сімейного бюджету</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f5f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 24px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            width: 720px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <canvas id="pieChart" height="380"></canvas>
+    </div>
+
+    <script>
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        const categories = ['Продукти харчування', 'Житло та комунальні', 'Транспортні витрати', 'Дозвілля та розваги', 'Одяг та взуття', 'Інші витрати'];
+        const amounts = [8000, 12000, 3000, 2000, 1500, 3500];
+
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: categories,
+                datasets: [{
+                    data: amounts,
+                    backgroundColor: [
+                        '#2b6cb0',
+                        '#2f855a',
+                        '#dd6b20',
+                        '#805ad5',
+                        '#d53f8c',
+                        '#4a5568'
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Структура місячних витрат сімейного бюджету',
+                        font: { size: 17, weight: 'bold' },
+                        color: '#0f172a'
+                    },
+                    legend: {
+                        position: 'right'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const val = context.parsed;
+                                const pct = ((val / total) * 100).toFixed(1);
+                                return `${context.label}: ${val} грн (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

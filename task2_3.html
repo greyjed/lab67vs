@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Динаміка глядацького рейтингу кінострічок</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f3f5f8;
+        }
+        .card {
+            background: #ffffff;
+            padding: 24px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+        .bar {
+            fill: #334155;
+        }
+        .controls {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            background-color: #0f766e;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button.secondary {
+            background-color: #475569;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .label {
+            font-size: 13px;
+            font-weight: 600;
+            fill: #0f172a;
+            text-anchor: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3 style="margin: 0 0 10px 0; color: #0f172a;">Порівняння початкового та оновленого рейтингу фільмів</h3>
+        <div id="chart"></div>
+        <div class="controls">
+            <button onclick="updateState('end', '#0f766e')">Показати оновлений рейтинг</button>
+            <button class="secondary" onclick="updateState('start', '#334155')">Повернути початковий стан</button>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { film: "Фільм А", start: 6.5, end: 8.2 },
+            { film: "Фільм Б", start: 7.1, end: 7.8 },
+            { film: "Фільм В", start: 5.9, end: 6.7 },
+            { film: "Фільм Г", start: 8.3, end: 9.1 },
+            { film: "Фільм Д", start: 4.2, end: 5.5 }
+        ];
+
+        const margin = { top: 25, right: 30, bottom: 50, left: 60 };
+        const width = 640 - margin.left - margin.right;
+        const height = 380 - margin.top - margin.bottom;
+
+        const svg = d3.select("#chart")
+            .append("svg")
+            .attr("width", width + margin.left + margin.right)
+            .attr("height", height + margin.top + margin.bottom)
+            .append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        const x = d3.scaleBand()
+            .range([0, width])
+            .domain(data.map(d => d.film))
+            .padding(0.28);
+
+        svg.append("g")
+            .attr("transform", `translate(0,${height})`)
+            .call(d3.axisBottom(x));
+
+        const y = d3.scaleLinear()
+            .domain([0, 10])
+            .range([height, 0]);
+
+        svg.append("g")
+            .call(d3.axisLeft(y));
+
+        svg.append("text")
+            .attr("transform", "rotate(-90)")
+            .attr("y", -margin.left + 16)
+            .attr("x", -(height / 2))
+            .attr("dy", "1em")
+            .style("text-anchor", "middle")
+            .style("font-weight", "600")
+            .text("Оцінка глядачів (бали)");
+
+        svg.selectAll(".bar")
+            .data(data)
+            .enter()
+            .append("rect")
+            .attr("class", "bar")
+            .attr("x", d => x(d.film))
+            .attr("y", d => y(d.start))
+            .attr("width", x.bandwidth())
+            .attr("height", d => height - y(d.start));
+
+        svg.selectAll(".label")
+            .data(data)
+            .enter()
+            .append("text")
+            .attr("class", "label")
+            .attr("x", d => x(d.film) + x.bandwidth() / 2)
+            .attr("y", d => y(d.start) - 6)
+            .text(d => d.start.toFixed(1));
+
+        function updateState(targetKey, barColor) {
+            svg.selectAll(".bar")
+                .transition()
+                .duration(900)
+                .style("fill", barColor)
+                .attr("y", d => y(d[targetKey]))
+                .attr("height", d => height - y(d[targetKey]));
+
+            svg.selectAll(".label")
+                .transition()
+                .duration(900)
+                .attr("y", d => y(d[targetKey]) - 6)
+                .tween("text", function(d) {
+                    const currentVal = parseFloat(this.textContent);
+                    const i = d3.interpolate(currentVal, d[targetKey]);
+                    return function(t) {
+                        this.textContent = i(t).toFixed(1);
+                    };
+                });
+        }
+    </script>
+</body>
+</html>

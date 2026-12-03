@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Тривимірна поверхня параболоїда</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.18.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f3f5f8;
+        }
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="surface3d" style="width: 800px; height: 580px;"></div>
+    </div>
+
+    <script>
+        const size = 50;
+        const x = [];
+        const y = [];
+        const z = [];
+
+        for (let i = 0; i < size; i++) {
+            x[i] = -5 + (10 * i / (size - 1));
+            y[i] = -5 + (10 * i / (size - 1));
+        }
+
+        for (let i = 0; i < size; i++) {
+            z[i] = [];
+            for (let j = 0; j < size; j++) {
+                z[i][j] = x[i] * x[i] + y[j] * y[j];
+            }
+        }
+
+        const data = [{
+            z: z,
+            x: x,
+            y: y,
+            type: 'surface',
+            colorscale: 'Cividis',
+            colorbar: { title: 'Значення Z' }
+        }];
+
+        const layout = {
+            title: '3D-візуалізація функції z = x² + y² на проміжку [-5; 5]',
+            scene: {
+                xaxis: { title: 'Координата X' },
+                yaxis: { title: 'Координата Y' },
+                zaxis: { title: 'Значення Z' }
+            }
+        };
+
+        Plotly.newPlot('surface3d', data, layout);
+    </script>
+</body>
+</html>

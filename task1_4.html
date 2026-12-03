@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профіль компетентностей розробника</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f5f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 24px 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            width: 620px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <canvas id="radarChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        const skills = ['HTML / CSS', 'JavaScript', 'Python', 'Бази даних', 'UI/UX Дизайн', 'Комунікація'];
+        const levels = [8, 7, 6, 5, 4, 9];
+
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: skills,
+                datasets: [{
+                    label: 'Оцінка компетентностей (бали)',
+                    data: levels,
+                    backgroundColor: 'rgba(13, 148, 136, 0.22)',
+                    borderColor: '#0f766e',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#0f766e',
+                    pointBorderColor: '#ffffff',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Профіль технічних та гнучких навичок розробника',
+                        font: { size: 16, weight: 'bold' },
+                        color: '#0f172a'
+                    }
+                },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 10,
+                        ticks: { stepSize: 2 },
+                        pointLabels: {
+                            font: { size: 13, weight: '600' },
+                            color: '#1e293b'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

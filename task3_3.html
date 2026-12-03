@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистичний розподіл успішності студентів</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.18.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f3f5f8;
+        }
+        .card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div id="boxplot" style="width: 820px; height: 520px;"></div>
+    </div>
+
+    <script>
+        const subjects = [
+            { name: 'Математика', scores: [85, 90, 78, 92, 88, 76, 94, 82, 87, 91], color: '#1e3a8a' },
+            { name: 'Фізика', scores: [72, 85, 69, 88, 91, 74, 86, 79, 83, 77], color: '#0f766e' },
+            { name: 'Хімія', scores: [88, 92, 85, 89, 94, 87, 91, 86, 90, 93], color: '#b45309' },
+            { name: 'Біологія', scores: [76, 82, 79, 85, 88, 74, 86, 81, 84, 80], color: '#6d28d9' }
+        ];
+
+        const data = subjects.map(s => ({
+            y: s.scores,
+            type: 'box',
+            name: s.name,
+            boxpoints: 'all',
+            jitter: 0.3,
+            marker: { color: s.color }
+        }));
+
+        const layout = {
+            title: 'Статистичний аналіз оцінок студентів за навчальними дисциплінами',
+            yaxis: { title: 'Бал успішності', range: [60, 100] },
+            xaxis: { title: 'Навчальна дисципліна' },
+            showlegend: true
+        };
+
+        Plotly.newPlot('boxplot', data, layout);
+    </script>
+</body>
+</html>

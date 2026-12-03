@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Граф взаємодії учасників проєкту</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f3f5f8;
+        }
+        svg {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        .link-Співпраця {
+            stroke: #1e40af;
+            stroke-width: 2.5px;
+        }
+        .link-Команда {
+            stroke: #b45309;
+            stroke-width: 2.5px;
+            stroke-dasharray: 6, 4;
+        }
+        .link-Проект {
+            stroke: #047857;
+            stroke-width: 2.5px;
+            stroke-dasharray: 2, 3;
+        }
+        .node {
+            stroke: #ffffff;
+            stroke-width: 2.5px;
+            cursor: grab;
+        }
+        .node-label {
+            font-size: 12px;
+            font-weight: 600;
+            fill: #ffffff;
+            pointer-events: none;
+            text-anchor: middle;
+        }
+        .legend-container {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 14px;
+        }
+        .legend-box {
+            background: #ffffff;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        .legend-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #1e293b;
+            margin-top: 4px;
+        }
+        .legend-circle {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .legend-line {
+            width: 26px;
+            height: 3px;
+            display: inline-block;
+        }
+        .line-dashed {
+            background: repeating-linear-gradient(90deg, #b45309, #b45309 6px, transparent 6px, transparent 10px);
+        }
+        .line-dotted {
+            background: repeating-linear-gradient(90deg, #047857, #047857 2px, transparent 2px, transparent 5px);
+        }
+    </style>
+</head>
+<body>
+    <h3 style="margin-bottom: 12px; color: #0f172a;">Мережа робочих зв'язків команди (Force-directed Graph)</h3>
+    
+    <div class="legend-container">
+        <div class="legend-box">
+            <div class="legend-title">Ролі учасників:</div>
+            <div class="legend-item"><span class="legend-circle" style="background-color: #1e40af;"></span> Розробники</div>
+            <div class="legend-item"><span class="legend-circle" style="background-color: #b45309;"></span> Дизайнери</div>
+            <div class="legend-item"><span class="legend-circle" style="background-color: #047857;"></span> Менеджери</div>
+        </div>
+        <div class="legend-box">
+            <div class="legend-title">Характер взаємодії:</div>
+            <div class="legend-item"><span class="legend-line" style="background-color: #1e40af;"></span> Співпраця</div>
+            <div class="legend-item"><span class="legend-line line-dashed"></span> Команда</div>
+            <div class="legend-item"><span class="legend-line line-dotted"></span> Спільний проєкт</div>
+        </div>
+    </div>
+
+    <div id="graph"></div>
+
+    <script>
+        const nodes = [
+            { id: 1, name: "Олег", group: "Розробники" },
+            { id: 2, name: "Анна", group: "Дизайнери" },
+            { id: 3, name: "Петро", group: "Менеджери" },
+            { id: 4, name: "Марія", group: "Розробники" },
+            { id: 5, name: "Іван", group: "Дизайнери" }
+        ];
+
+        const links = [
+            { source: 2, target: 1, type: "Співпраця" },
+            { source: 4, target: 1, type: "Команда" },
+            { source: 2, target: 3, type: "Проект" },
+            { source: 2, target: 5, type: "Команда" },
+            { source: 3, target: 4, type: "Проект" }
+        ];
+
+        const width = 800;
+        const height = 430;
+
+        const colorScale = d3.scaleOrdinal()
+            .domain(["Розробники", "Дизайнери", "Менеджери"])
+            .range(["#1e40af", "#b45309", "#047857"]);
+
+        const svg = d3.select("#graph")
+            .append("svg")
+            .attr("width", width)
+            .attr("height", height);
+
+        const simulation = d3.forceSimulation(nodes)
+            .force("link", d3.forceLink(links).id(d => d.id).distance(120))
+            .force("charge", d3.forceManyBody().strength(-380))
+            .force("center", d3.forceCenter(width / 2, height / 2));
+
+        const link = svg.append("g")
+            .selectAll("line")
+            .data(links)
+            .enter().append("line")
+            .attr("class", d => `link-${d.type}`);
+
+        const node = svg.append("g")
+            .selectAll("circle")
+            .data(nodes)
+            .enter().append("circle")
+            .attr("class", "node")
+            .attr("r", 23)
+            .attr("fill", d => colorScale(d.group))
+            .call(d3.drag()
+                .on("start", dragstarted)
+                .on("drag", dragged)
+                .on("end", dragended));
+
+        const label = svg.append("g")
+            .selectAll("text")
+            .data(nodes)
+            .enter().append("text")
+            .attr("class", "node-label")
+            .attr("dy", "0.35em")
+            .text(d => d.name);
+
+        simulation.on("tick", () => {
+            link
+                .attr("x1", d => d.source.x)
+                .attr("y1", d => d.source.y)
+                .attr("x2", d => d.target.x)
+                .attr("y2", d => d.target.y);
+
+            node
+                .attr("cx", d => d.x)
+                .attr("cy", d => d.y);
+
+            label
+                .attr("x", d => d.x)
+                .attr("y", d => d.y);
+        });
+
+        function dragstarted(event, d) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x;
+            d.fy = d.y;
+        }
+
+        function dragged(event, d) {
+            d.fx = event.x;
+            d.fy = event.y;
+        }
+
+        function dragended(event, d) {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null;
+            d.fy = null;
+        }
+    </script>
+</body>
+</html>
